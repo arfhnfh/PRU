@@ -497,66 +497,70 @@ function App() {
           </article>
 
           <article className="card card-chart">
-            <div className="card-header">
-              <h2>Savings vs Interest</h2>
-              <p>Visual breakdown of your final balance.</p>
-            </div>
+          <div className="card-header">
+  <h2>Savings vs Interest</h2>
+  <p>Visual breakdown of your final balance.</p>
+</div>
 
-            {pieData.length === 0 ? (
-              <div className="chart-empty">
-                Enter some values to see how much of your final amount comes
-                from savings vs interest.
-              </div>
-            ) : (
-              <>
-                <div className="chart-container">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={pieData}
-                        dataKey="value"
-                        nameKey="name"
-                        cx="50%"
-                        cy="50%"
-                        outerRadius="80%"
-                        label={({ name, percent }) =>
-                          `${(percent * 100).toFixed(0)}% ${name}`
-                        }
-                      >
-                        {pieData.map((entry, index) => (
-                          <Cell
-                            key={`cell-${entry.name}`}
-                            fill={PIE_COLORS[index % PIE_COLORS.length]}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip
-                        formatter={(value: number) => formatCurrency(value)}
-                      />
-                      <Legend />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
+{pieData.length === 0 ? (
+  <div className="chart-empty">
+    Enter some values to see how much of your final amount comes
+    from savings vs interest.
+  </div>
+) : (
+  <>
+    <div className="chart-container">
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie
+            data={pieData}
+            dataKey="value"
+            nameKey="name"
+            cx="50%"
+            cy="50%"
+            outerRadius={80}
+            label={({ percent }) => {
+              if (typeof percent === 'number') {
+                return `${Math.round(percent * 100)}%`
+              }
+              return '0%'
+            }}
+            
+          >
+            {pieData.map((entry, index) => (
+              <Cell
+                key={`cell-${entry.name}`}
+                fill={PIE_COLORS[index % PIE_COLORS.length]}
+              />
+            ))}
+          </Pie>
 
-                <div className="chart-legend-extra">
-                  <p>
-                    <span className="dot dot-savings" />
-                    <strong>
-                      {savingsPercent.toFixed(0)}% Savings
-                    </strong>{' '}
-                    ({formatCurrency(savingsValue)})
-                  </p>
-                  <p>
-                    <span className="dot dot-interest" />
-                    <strong>
-                      {interestPercent.toFixed(0)}% Interest
-                    </strong>{' '}
-                    ({formatCurrency(interestValue)})
-                  </p>
-                </div>
-              </>
-            )}
-          </article>
+          <Tooltip
+            formatter={(value?: number) =>
+              value !== undefined ? formatCurrency(value) : 'RM 0'
+            }
+          />
+
+          <Legend />
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
+
+    <div className="chart-legend-extra">
+      <p>
+        <span className="dot dot-savings" />
+        <strong>{savingsPercent.toFixed(0)}% Savings</strong>{' '}
+        ({formatCurrency(savingsValue)})
+      </p>
+      <p>
+        <span className="dot dot-interest" />
+        <strong>{interestPercent.toFixed(0)}% Interest</strong>{' '}
+        ({formatCurrency(interestValue)})
+      </p>
+    </div>
+  </>
+)}
+         </article>
         </section>
       </main>
     </div>
